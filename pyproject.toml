@@ -1,0 +1,46 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "langchain-zebracat"
+dynamic = ["version"]
+description = "LangChain tools for Zebracat, the AI video generator API: text to video from any LangChain or LangGraph agent, with the price shown before anything is spent"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+authors = [{ name = "Zebracat" }]
+keywords = ["langchain", "langgraph", "zebracat", "ai video generator", "text to video", "video api", "ai agent tools", "faceless youtube"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Multimedia :: Video",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Typing :: Typed",
+]
+dependencies = ["langchain-core>=0.3,<2", "zebracat>=0.2,<1"]
+
+[project.optional-dependencies]
+test = ["pytest>=7", "langchain-tests>=0.3"]
+
+[project.urls]
+Homepage = "https://www.zebracat.ai/api?utm_source=pypi&utm_medium=referral&utm_campaign=dev-listings"
+Documentation = "https://docs.zebracat.ai"
+Source = "https://github.com/zebracatai/langchain-zebracat"
+
+[tool.hatch.version]
+path = "langchain_zebracat/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["langchain_zebracat"]
+
+[tool.hatch.build.targets.sdist]
+include = ["langchain_zebracat", "tests", "README.md", "LICENSE"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["tests"]
+asyncio_default_fixture_loop_scope = "function"
