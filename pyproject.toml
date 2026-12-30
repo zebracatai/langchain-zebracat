@@ -21,7 +21,7 @@ classifiers = [
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
     "Typing :: Typed",
 ]
-dependencies = ["langchain-core>=0.3,<2", "zebracat @ git+https://github.com/zebracatai/zebracat-python@1dd7814ac397ee40ed8e3fb99cbb679bf27fb4a1"]
+dependencies = ["langchain-core>=0.3,<2", "zebracat>=0.4,<1"]
 
 [project.optional-dependencies]
 test = ["pytest>=7", "langchain-tests>=0.3"]
@@ -30,9 +30,6 @@ test = ["pytest>=7", "langchain-tests>=0.3"]
 Homepage = "https://www.zebracat.ai/api?utm_source=pypi&utm_medium=referral&utm_campaign=dev-listings"
 Documentation = "https://docs.zebracat.ai"
 Source = "https://github.com/zebracatai/langchain-zebracat"
-
-[tool.hatch.metadata]
-allow-direct-references = true
 
 [tool.hatch.version]
 path = "langchain_zebracat/__init__.py"
