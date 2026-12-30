@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.0 (unreleased)
+## 0.2.0 (2026-12-30)
 
 ### Added
 - `auth="account"` on every tool and on `ZebracatToolkit`: use the Zebracat account you signed in with
