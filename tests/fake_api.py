@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Tuple
 
 import httpx
 from zebracat import Zebracat
@@ -44,16 +44,19 @@ def task(phase: str, **extra: Any) -> Dict[str, Any]:
 
 
 class FakeAPI:
-    """Answers the calls the tools make. ``reads`` is the phases ``GET /videos/{id}`` answers in turn."""
+    """Answers the calls the tools make. ``reads`` is the phases ``GET /videos/{id}`` answers in turn, ``accepts`` the
+    one header that signs a request in."""
 
-    def __init__(self, reads: List[Dict[str, Any]]) -> None:
+    def __init__(self, reads: List[Dict[str, Any]], accepts: Tuple[str, str] = ("x-api-key", "sk-test")) -> None:
         self.reads = list(reads)
+        self.accepts = accepts
         self.calls: List[httpx.Request] = []
 
     def handler(self, request: httpx.Request) -> httpx.Response:
         self.calls.append(request)
         path = request.url.path.removeprefix(PREFIX)
-        if request.headers.get("x-api-key") != "sk-test":
+        name, value = self.accepts
+        if request.headers.get(name) != value:
             return httpx.Response(401, json={"error": "Invalid API key.", "code": "authentication_failed", "type": "authentication"})
         if request.method == "POST" and path == "/videos":
             return httpx.Response(202, json=task("planning"))
@@ -74,6 +77,10 @@ class FakeAPI:
         )
         client._sleep = lambda _seconds: None
         return client
+
+    def connect(self, client: Zebracat) -> None:
+        """Send the requests of a client the package made itself here."""
+        client._http = httpx.Client(transport=httpx.MockTransport(self.handler))
 
     def body(self, index: int) -> Dict[str, Any]:
         return json.loads(self.calls[index].content)

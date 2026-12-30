@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import json
-from typing import List, Literal, Optional, Type
+from typing import Callable, List, Literal, Optional, Type, Union
 
 from langchain_core.callbacks import CallbackManagerForToolRun
 from langchain_core.tools import BaseTool, BaseToolkit
@@ -11,19 +11,35 @@ from zebracat import Zebracat
 from langchain_zebracat import _video
 
 
-class _ZebracatTool(BaseTool):
-    """Shared client handling. Pass ``client``, or ``api_key``, or set ``ZEBRACAT_API_KEY``."""
+class _Connection(BaseModel):
+    """How a tool or the toolkit reaches Zebracat: a ready ``client``, or what the ``zebracat`` package signs in with.
 
-    model_config = ConfigDict(arbitrary_types_allowed=True)
+    Pass one of ``api_key``, ``auth="account"`` (the sign-in ``python -m zebracat login`` stored on this computer) or
+    ``access_token`` (your app's own OAuth token: a string, or a function called before each request). With none of
+    them, ``ZEBRACAT_API_KEY`` is read. A ``client`` is used as it is, whatever else is passed.
+    """
 
-    client: Optional[Zebracat] = Field(default=None, exclude=True)
-    api_key: Optional[SecretStr] = Field(default=None, exclude=True)
+    # An error about one of these fields would otherwise print the value it was given.
+    model_config = ConfigDict(arbitrary_types_allowed=True, hide_input_in_errors=True)
+
+    client: Optional[Zebracat] = Field(default=None, exclude=True, repr=False)
+    api_key: Optional[SecretStr] = Field(default=None, exclude=True, repr=False)
+    access_token: Optional[Union[SecretStr, Callable[[], str]]] = Field(default=None, exclude=True, repr=False)
+    auth: Optional[Literal["account"]] = None
 
     def _client(self) -> Zebracat:
         if self.client is None:
-            key = self.api_key.get_secret_value() if self.api_key else None
-            self.client = Zebracat(api_key=key)
+            token = self.access_token
+            self.client = Zebracat(
+                api_key=self.api_key.get_secret_value() if self.api_key else None,
+                access_token=token.get_secret_value() if isinstance(token, SecretStr) else token,
+                auth=self.auth,
+            )
         return self.client
+
+
+class _ZebracatTool(_Connection, BaseTool):
+    """A LangChain tool with a Zebracat connection."""
 
 
 class PlanVideoInput(BaseModel):
@@ -133,16 +149,11 @@ class ZebracatGetVideo(_ZebracatTool):
         return json.dumps(_video.get_video(self._client(), task_id))
 
 
-class ZebracatToolkit(BaseToolkit):
+class ZebracatToolkit(_Connection, BaseToolkit):
     """The four Zebracat tools sharing one client: plan, answer, generate, check."""
 
-    model_config = ConfigDict(arbitrary_types_allowed=True)
-
-    client: Optional[Zebracat] = None
-    api_key: Optional[SecretStr] = None
-
     def get_tools(self) -> List[BaseTool]:
-        client = self.client or Zebracat(api_key=self.api_key.get_secret_value() if self.api_key else None)
+        client = self._client()
         kinds: List[Type[_ZebracatTool]] = [
             ZebracatPlanVideo,
             ZebracatAnswerQuestion,
@@ -150,4 +161,3 @@ class ZebracatToolkit(BaseToolkit):
             ZebracatGetVideo,
         ]
         return [kind(client=client) for kind in kinds]
-

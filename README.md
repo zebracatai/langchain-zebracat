@@ -10,13 +10,31 @@ pip install langchain-zebracat
 
 Python 3.10 or newer. It uses the official [`zebracat`](https://pypi.org/project/zebracat/) Python SDK.
 
-## Setup
+## Sign in
 
-Create an API key at [studio.zebracat.ai/developers](https://studio.zebracat.ai/developers) and export it. API keys pay from your API balance.
+**With an API key** (pays from your API balance). Create one at [studio.zebracat.ai/developers](https://studio.zebracat.ai/developers) and export it, or pass `api_key="sk-..."`:
 
 ```bash
 export ZEBRACAT_API_KEY=sk-...
 ```
+
+**With your Zebracat account** (pays from your plan's credit). Run this once and pick the browser sign-in, then ask for it in your code:
+
+```bash
+python -m zebracat login
+```
+
+```python
+ZebracatToolkit(auth="account")
+```
+
+**With your app's own OAuth token** (pays from the plan's credit of the person who signed in). `access_token` takes a string, or a function that is called before each request:
+
+```python
+ZebracatToolkit(access_token=lambda: my_app.current_token())
+```
+
+Every tool takes the same arguments as `ZebracatToolkit`. Pass one of them, not two. A stored sign-in is used only with `auth="account"`, and then also when `ZEBRACAT_API_KEY` is set. For other settings, pass a ready client: `client=Zebracat(...)`.
 
 ## The tools
 
@@ -57,8 +75,6 @@ print(video["video_url"], video["editor_url"])
 ```
 
 Every tool returns a JSON string with `task_id`, `phase` and a `next_step` sentence the model can follow. A failed video comes back with its `error`. A wait that runs past its timeout comes back with the current phase, so the agent can check again with `zebracat_get_video`.
-
-Pass `api_key="sk-..."` or `client=Zebracat(...)` to any tool or to `ZebracatToolkit` instead of the environment variable.
 
 ## Develop
 

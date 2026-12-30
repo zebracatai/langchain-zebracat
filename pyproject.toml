@@ -21,7 +21,7 @@ classifiers = [
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
     "Typing :: Typed",
 ]
-dependencies = ["langchain-core>=0.3,<2", "zebracat>=0.2,<1"]
+dependencies = ["langchain-core>=0.3,<2", "zebracat>=0.4,<1"]
 
 [project.optional-dependencies]
 test = ["pytest>=7", "langchain-tests>=0.3"]
@@ -38,7 +38,7 @@ path = "langchain_zebracat/__init__.py"
 packages = ["langchain_zebracat"]
 
 [tool.hatch.build.targets.sdist]
-include = ["langchain_zebracat", "tests", "README.md", "LICENSE"]
+include = ["langchain_zebracat", "tests", "README.md", "CHANGELOG.md", "LICENSE"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
